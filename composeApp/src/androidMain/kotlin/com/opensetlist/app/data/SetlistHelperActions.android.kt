@@ -9,6 +9,7 @@ import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import com.opensetlist.app.AppStrings
 import com.opensetlist.app.model.HelperSetlist
 import com.opensetlist.app.model.SetlistHelperBackup
 import com.opensetlist.app.model.Song
@@ -115,9 +116,9 @@ private fun parseSetlistHelperDb(file: File): SetlistHelperBackup? {
         ).use { cursor ->
             while (cursor.moveToNext()) {
                 val id = cursor.getLongByName("_id")
-                val title = cursor.getStringByName("name").ifBlank { "Música sem título" }
+                val title = cursor.getStringByName("name").ifBlank { AppStrings.untitledSong }
                 val artist = cursor.getLongOrNullByName("artist_id")?.let { artists[it] }
-                    ?: "Artista desconhecido"
+                    ?: AppStrings.unknownArtist
                 val key = cursor.getStringOrNullByName("song_key") ?: ""
                 val tempo = cursor.getLongOrNullByName("tempo")
                     ?.let { if (it > 0) it.toString() else "" } ?: ""
@@ -195,7 +196,7 @@ private fun parseSetlistHelperDb(file: File): SetlistHelperBackup? {
             ).use { cursor ->
                 while (cursor.moveToNext()) {
                     val setId = cursor.getLongByName("_id")
-                    val name = cursor.getStringByName("name").ifBlank { "Setlist importada" }
+                    val name = cursor.getStringByName("name").ifBlank { AppStrings.importedSetlistName }
                     val location = cursor.getStringOrNullByName("gig_location") ?: ""
                     val date = cursor.getLongOrNullByName("gig_date")?.takeIf { it > 0 } ?: 0L
                     setlists.add(

@@ -55,6 +55,7 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.SideEffect
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
@@ -101,6 +102,7 @@ import com.opensetlist.app.ui.screens.CloudTarget
 import com.opensetlist.app.ui.screens.EditorScreen
 import com.opensetlist.app.ui.screens.ExportProgressScreen
 import com.opensetlist.app.ui.screens.FilteredSongListScreen
+import com.opensetlist.app.ui.screens.SetlistEditScreen
 import com.opensetlist.app.ui.screens.SetlistListScreen
 import com.opensetlist.app.ui.screens.SetlistScreen
 import com.opensetlist.app.ui.screens.SetlistSort
@@ -133,6 +135,7 @@ sealed class Screen {
         val origin: Screen? = null
     ) : Screen()
     data class SetlistView(val setlist: Setlist, val backTarget: Screen? = null) : Screen()
+    data class SetlistEdit(val setlist: Setlist? = null, val backTarget: Screen? = null) : Screen()
     data class ArtistSongs(val artist: Artist) : Screen()
     data class TagSongs(val tag: Tag) : Screen()
     data class Editor(val song: Song, val returnTo: Screen.ChordView? = null) : Screen()
@@ -169,6 +172,8 @@ fun App(
     var keepScreenOnViewer by remember { mutableStateOf(settingsStore.keepScreenOnViewer()) }
     var keepScreenOnPlaylist by remember { mutableStateOf(settingsStore.keepScreenOnPlaylist()) }
     var keepScreenOnAlways by remember { mutableStateOf(settingsStore.keepScreenOnAlways()) }
+    var language by remember { mutableStateOf(settingsStore.language()) }
+    SideEffect { AppStrings.setLanguage(language) }
 
     var isLoading by remember { mutableStateOf(true) }
     var songs by remember { mutableStateOf(emptyList<Song>()) }
@@ -189,14 +194,11 @@ fun App(
     val tagSongsState = remember { SearchableListState() }
     val setlistViewListState = remember { LazyListState() }
 
-    var showNewSetlistDialog by remember { mutableStateOf(false) }
     var showSongImportMenu by remember { mutableStateOf(false) }
     var showCloudSyncDialog by remember { mutableStateOf(false) }
-    var showRenameSetlistDialog by remember { mutableStateOf(false) }
     var showDeleteSetlistDialog by remember { mutableStateOf(false) }
     var showRestoreConfirm by remember { mutableStateOf(false) }
     var pendingRestoreData by remember { mutableStateOf<BackupData?>(null) }
-    var pendingRenameSetlist by remember { mutableStateOf<Setlist?>(null) }
     var pendingDeleteSetlist by remember { mutableStateOf<Setlist?>(null) }
     var dialogText by remember { mutableStateOf("") }
 
@@ -285,6 +287,10 @@ fun App(
             is Screen.ChordView -> {
                 reload()
                 navigateBackFromChord(screen)
+            }
+            is Screen.SetlistEdit -> {
+                reload()
+                currentScreen = screen.backTarget ?: Screen.SetlistList
             }
             is Screen.SetlistView -> {
                 reload()
@@ -741,6 +747,9 @@ fun App(
                                         is Screen.Settings -> AppStrings.settingsTitle
                                         is Screen.About -> AppStrings.aboutTitle
                                         is Screen.ChordView -> screen.song.title
+                                        is Screen.SetlistEdit ->
+                                            if (screen.setlist == null) AppStrings.newSetlist
+                                            else AppStrings.editSetlist
                                         is Screen.SetlistView -> screen.setlist.name
                                         is Screen.ArtistSongs -> screen.artist.name
                                         is Screen.TagSongs -> screen.tag.name
@@ -801,8 +810,9 @@ fun App(
                                     }
                                     is Screen.SetlistList -> {
                                         IconButton(onClick = {
-                                            dialogText = ""
-                                            showNewSetlistDialog = true
+                                            currentScreen = Screen.SetlistEdit(
+                                                backTarget = Screen.SetlistList
+                                            )
                                         }) {
                                             Icon(
                                                 imageVector = Icons.Default.Add,
@@ -852,12 +862,17 @@ fun App(
                                             )
                                         }
                                         IconButton(onClick = {
-                                            dialogText = screen.setlist.name
-                                            showRenameSetlistDialog = true
+                                            currentScreen = Screen.SetlistEdit(
+                                                setlist = screen.setlist,
+                                                backTarget = Screen.SetlistView(
+                                                    screen.setlist,
+                                                    backTarget = screen.backTarget
+                                                )
+                                            )
                                         }) {
                                             Icon(
                                                 imageVector = Icons.Default.Edit,
-                                                contentDescription = AppStrings.renameSetlist
+                                                contentDescription = AppStrings.editSetlist
                                             )
                                         }
                                         IconButton(onClick = { showDeleteSetlistDialog = true }) {
@@ -928,9 +943,10 @@ fun App(
                                 onShareJustChordsArchive = { setlist -> shareSetlistJustChordsArchive(setlist) },
                                 onShareOpenSetlist = { setlist -> shareSetlist(setlist) },
                                 onEdit = { setlist ->
-                                    dialogText = setlist.name
-                                    pendingRenameSetlist = setlist
-                                    showRenameSetlistDialog = true
+                                    currentScreen = Screen.SetlistEdit(
+                                        setlist = setlist,
+                                        backTarget = Screen.SetlistList
+                                    )
                                 },
                                 onDelete = { setlist ->
                                     pendingDeleteSetlist = setlist
@@ -1021,6 +1037,12 @@ fun App(
                                     darkMode = value
                                     settingsStore.setDarkMode(value)
                                 },
+                                language = language,
+                                onLanguageChange = { value ->
+                                    language = value
+                                    settingsStore.setLanguage(value)
+                                    AppStrings.setLanguage(value)
+                                },
                                 keepScreenOnViewer = keepScreenOnViewer,
                                 onKeepScreenOnViewerChange = { value ->
                                     keepScreenOnViewer = value
@@ -1082,6 +1104,41 @@ fun App(
                                 }
                             )
                         }
+                        is Screen.SetlistEdit -> {
+                            SetlistEditScreen(
+                                setlist = screen.setlist,
+                                onSave = { name, date, location ->
+                                    val editing = screen.setlist
+                                    if (editing == null) {
+                                        val created = repository.createSetlist(name)
+                                        repository.updateSetlistInfo(created.id, date, location)
+                                        reload()
+                                        currentDrawerSection = DrawerSection.SETLISTS
+                                        val saved = setlists.find { it.id == created.id }
+                                            ?: created.copy(date = date, location = location)
+                                        currentScreen = Screen.SetlistView(
+                                            saved,
+                                            backTarget = screen.backTarget ?: Screen.SetlistList
+                                        )
+                                    } else {
+                                        repository.renameSetlist(editing.id, name)
+                                        repository.updateSetlistInfo(editing.id, date, location)
+                                        reload()
+                                        val saved = setlists.find { it.id == editing.id }
+                                            ?: editing.copy(
+                                                name = name,
+                                                date = date,
+                                                location = location
+                                            )
+                                        when (val target = screen.backTarget) {
+                                            is Screen.SetlistView -> currentScreen =
+                                                Screen.SetlistView(saved, target.backTarget)
+                                            else -> currentScreen = target ?: Screen.SetlistList
+                                        }
+                                    }
+                                }
+                            )
+                        }
                         is Screen.SetlistView -> {
                             SetlistScreen(
                                 setlist = screen.setlist,
@@ -1099,22 +1156,19 @@ fun App(
                                         origin = screen
                                     )
                                 },
-                                onRename = { name ->
-                                    repository.renameSetlist(screen.setlist.id, name)
-                                    refreshSetlistScreen()
+                                onEditInfo = {
+                                    currentScreen = Screen.SetlistEdit(
+                                        setlist = screen.setlist,
+                                        backTarget = Screen.SetlistView(
+                                            screen.setlist,
+                                            backTarget = screen.backTarget
+                                        )
+                                    )
                                 },
                                 onDelete = {
                                     repository.deleteSetlist(screen.setlist.id)
                                     reload()
                                     currentScreen = screen.backTarget ?: Screen.SongList
-                                },
-                                onUpdateInfo = { date, location ->
-                                    repository.updateSetlistInfo(
-                                        screen.setlist.id,
-                                        date,
-                                        location
-                                    )
-                                    refreshSetlistScreen()
                                 },
                                 onReorder = { ordered ->
                                     repository.reorderSetlistSongs(
@@ -1278,42 +1332,6 @@ fun App(
                     TextButton(onClick = { showCloudSyncDialog = false }) {
                         Text(AppStrings.cancel)
                     }
-                }
-            )
-        }
-
-        if (showNewSetlistDialog) {
-            NameDialog(
-                title = AppStrings.newSetlist,
-                confirmLabel = AppStrings.create,
-                initialName = dialogText,
-                onConfirm = { name ->
-                    val created = repository.createSetlist(name)
-                    reload()
-                    currentDrawerSection = DrawerSection.SETLISTS
-                    currentScreen = Screen.SetlistView(created, backTarget = Screen.SetlistList)
-                    showNewSetlistDialog = false
-                },
-                onDismiss = { showNewSetlistDialog = false }
-            )
-        }
-
-        if (showRenameSetlistDialog) {
-            val current = currentScreen as? Screen.SetlistView
-            val targetId = pendingRenameSetlist?.id ?: current?.setlist?.id
-            NameDialog(
-                title = AppStrings.renameSetlist,
-                confirmLabel = AppStrings.save,
-                initialName = dialogText,
-                onConfirm = { name ->
-                    if (targetId != null) repository.renameSetlist(targetId, name)
-                    refreshSetlistScreen()
-                    showRenameSetlistDialog = false
-                    pendingRenameSetlist = null
-                },
-                onDismiss = {
-                    showRenameSetlistDialog = false
-                    pendingRenameSetlist = null
                 }
             )
         }

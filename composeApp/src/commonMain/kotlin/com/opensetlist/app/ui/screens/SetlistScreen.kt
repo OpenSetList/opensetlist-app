@@ -15,19 +15,13 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.List
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
-import androidx.compose.material.icons.filled.DateRange
 import androidx.compose.material.icons.filled.DragHandle
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.AlertDialog
-import androidx.compose.material3.DatePicker
-import androidx.compose.material3.DatePickerDialog
-import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -35,9 +29,6 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
-import androidx.compose.material3.TimePicker
-import androidx.compose.material3.rememberDatePickerState
-import androidx.compose.material3.rememberTimePickerState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -54,15 +45,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import com.opensetlist.app.AppStrings
-import com.opensetlist.app.data.combineDateAndTime
 import com.opensetlist.app.data.formatDuration
-import com.opensetlist.app.data.formatEpochDate
 import com.opensetlist.app.data.formatEpochDateTime
-import com.opensetlist.app.data.formatEpochTime
-import com.opensetlist.app.data.fromDatePickerMillis
-import com.opensetlist.app.data.parseClockTime
 import com.opensetlist.app.data.parseDurationSeconds
-import com.opensetlist.app.data.toDatePickerMillis
 import com.opensetlist.app.model.Setlist
 import com.opensetlist.app.model.Song
 import kotlin.math.roundToInt
@@ -78,9 +63,8 @@ fun SetlistScreen(
     setlist: Setlist,
     allSongs: List<Song>,
     onSongClick: (Song) -> Unit,
-    onRename: (String) -> Unit,
+    onEditInfo: () -> Unit,
     onDelete: () -> Unit,
-    onUpdateInfo: (date: Long, location: String) -> Unit,
     onReorder: (List<Song>) -> Unit,
     onAddSong: (Song) -> Unit,
     onRemoveSong: (Song) -> Unit,
@@ -91,7 +75,6 @@ fun SetlistScreen(
     var draggingSongId by remember(setlist.id) { mutableStateOf<Long?>(null) }
     var dragAccum by remember(setlist.id) { mutableStateOf(0f) }
     var showAddDialog by remember { mutableStateOf(false) }
-    var showGigDialog by remember { mutableStateOf(false) }
 
     val itemHeightPx = with(LocalDensity.current) { 56.dp.toPx() }
 
@@ -124,10 +107,10 @@ fun SetlistScreen(
                     color = MaterialTheme.colorScheme.onSurfaceVariant
                 )
             }
-            IconButton(onClick = { showGigDialog = true }) {
+            IconButton(onClick = onEditInfo) {
                 Icon(
                     imageVector = Icons.Default.Edit,
-                    contentDescription = AppStrings.editGigInfo
+                    contentDescription = AppStrings.editSetlist
                 )
             }
             IconButton(onClick = { showAddDialog = true }) {
@@ -283,141 +266,6 @@ fun SetlistScreen(
         )
     }
 
-    if (showGigDialog) {
-        GigInfoDialog(
-            date = setlist.date,
-            location = setlist.location,
-            onSave = { date, location ->
-                onUpdateInfo(date, location)
-                showGigDialog = false
-            },
-            onDismiss = { showGigDialog = false }
-        )
-    }
-}
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun GigInfoDialog(
-    date: Long,
-    location: String,
-    onSave: (date: Long, location: String) -> Unit,
-    onDismiss: () -> Unit
-) {
-    var currentDate by remember { mutableStateOf(date) }
-    var locationText by remember { mutableStateOf(location) }
-    var showPicker by remember { mutableStateOf(false) }
-
-    AlertDialog(
-        onDismissRequest = onDismiss,
-        title = { Text(AppStrings.editGigInfo) },
-        text = {
-            Column {
-                OutlinedTextField(
-                    value = formatEpochDateTime(currentDate),
-                    onValueChange = {},
-                    readOnly = true,
-                    label = { Text(AppStrings.dateLabel) },
-                    placeholder = { Text(AppStrings.datePlaceholder) },
-                    singleLine = true,
-                    trailingIcon = {
-                        IconButton(onClick = { showPicker = true }) {
-                            Icon(
-                                imageVector = Icons.Default.DateRange,
-                                contentDescription = AppStrings.pickDate
-                            )
-                        }
-                    },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .clickable { showPicker = true }
-                )
-                OutlinedTextField(
-                    value = locationText,
-                    onValueChange = { locationText = it },
-                    label = { Text(AppStrings.locationLabel) },
-                    placeholder = { Text(AppStrings.locationPlaceholder) },
-                    singleLine = true,
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(top = 12.dp)
-                )
-            }
-        },
-        confirmButton = {
-            TextButton(onClick = {
-                onSave(currentDate, locationText.trim())
-            }) {
-                Text(AppStrings.save)
-            }
-        },
-        dismissButton = {
-            TextButton(onClick = onDismiss) {
-                Text(AppStrings.cancel)
-            }
-        }
-    )
-
-    if (showPicker) {
-        val initialDate = currentDate.takeIf { it > 0 }
-        val datePickerState = rememberDatePickerState(
-            initialSelectedDateMillis = initialDate?.let { toDatePickerMillis(fromDatePickerMillis(it)) }
-        )
-        val clock = initialDate?.let { parseClockTime(formatEpochTime(it)) }
-        val timePickerState = rememberTimePickerState(
-            initialHour = clock?.first ?: 0,
-            initialMinute = clock?.second ?: 0,
-            is24Hour = true
-        )
-        DatePickerDialog(
-            onDismissRequest = { showPicker = false },
-            confirmButton = {
-                TextButton(onClick = {
-                    val pickedDate = datePickerState.selectedDateMillis
-                    if (pickedDate != null) {
-                        currentDate = combineDateAndTime(
-                            pickedDate,
-                            timePickerState.hour,
-                            timePickerState.minute
-                        )
-                        onSave(currentDate, locationText.trim())
-                    }
-                    showPicker = false
-                }) {
-                    Text(AppStrings.apply)
-                }
-            },
-            dismissButton = {
-                TextButton(onClick = { showPicker = false }) {
-                    Text(AppStrings.cancel)
-                }
-            }
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .weight(1f)
-                    .verticalScroll(rememberScrollState())
-                    .padding(top = 24.dp)
-            ) {
-                DatePicker(
-                    state = datePickerState,
-                    title = { Text(AppStrings.dateLabel) },
-                    showModeToggle = false
-                )
-                HorizontalDivider(modifier = Modifier.padding(vertical = 8.dp))
-                Text(
-                    text = AppStrings.timeLabel,
-                    style = MaterialTheme.typography.titleMedium,
-                    modifier = Modifier.padding(horizontal = 24.dp, vertical = 8.dp)
-                )
-                TimePicker(
-                    state = timePickerState,
-                    modifier = Modifier.align(Alignment.CenterHorizontally)
-                )
-            }
-        }
-    }
 }
 
 @Composable

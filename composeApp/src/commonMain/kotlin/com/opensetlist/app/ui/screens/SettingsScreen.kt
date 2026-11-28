@@ -24,6 +24,8 @@ import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.Save
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -31,12 +33,19 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.opensetlist.app.AppStrings
+import com.opensetlist.app.LANGUAGE_ENGLISH
+import com.opensetlist.app.LANGUAGE_PORTUGUESE
 
 /** Destinos de backup em nuvem oferecidos nas configurações. */
 enum class CloudTarget {
@@ -61,6 +70,8 @@ fun SettingsScreen(
     onCloudImport: (CloudTarget) -> Unit,
     darkMode: Boolean,
     onDarkModeChange: (Boolean) -> Unit,
+    language: String,
+    onLanguageChange: (String) -> Unit,
     keepScreenOnViewer: Boolean,
     onKeepScreenOnViewerChange: (Boolean) -> Unit,
     keepScreenOnPlaylist: Boolean,
@@ -69,6 +80,13 @@ fun SettingsScreen(
     onKeepScreenOnAlwaysChange: (Boolean) -> Unit,
     modifier: Modifier = Modifier
 ) {
+    var languageMenuExpanded by remember { mutableStateOf(false) }
+    val languageLabel = if (language == LANGUAGE_ENGLISH) {
+        AppStrings.languageEnglish
+    } else {
+        AppStrings.languagePortuguese
+    }
+
     Column(
         modifier = modifier
             .fillMaxSize()
@@ -86,6 +104,33 @@ fun SettingsScreen(
                         checked = darkMode,
                         onCheckedChange = onDarkModeChange
                     )
+                }
+            )
+            SettingsRow(
+                label = AppStrings.languageTitle,
+                actions = {
+                    TextButton(onClick = { languageMenuExpanded = true }) {
+                        Text(languageLabel)
+                    }
+                    DropdownMenu(
+                        expanded = languageMenuExpanded,
+                        onDismissRequest = { languageMenuExpanded = false }
+                    ) {
+                        DropdownMenuItem(
+                            text = { Text(AppStrings.languagePortuguese) },
+                            onClick = {
+                                onLanguageChange(LANGUAGE_PORTUGUESE)
+                                languageMenuExpanded = false
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(AppStrings.languageEnglish) },
+                            onClick = {
+                                onLanguageChange(LANGUAGE_ENGLISH)
+                                languageMenuExpanded = false
+                            }
+                        )
+                    }
                 }
             )
         }
