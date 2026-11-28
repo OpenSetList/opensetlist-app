@@ -72,6 +72,27 @@ class CifraClubTest {
     }
 
     @Test
+    fun toChordProBody_keepsChordOnlyColumnsAndConvertsLabels() {
+        val raw = "[Intro] <b>C7M</b>  <b>Am7</b>\n" +
+            "        <b>C</b>  <b>G</b>\n" +
+            "Quando eu era criança"
+        val lines = CifraClub.toChordProBody(raw).lines()
+
+        assertEquals("{comment: Intro}", lines[0])
+        assertEquals(" [C7M]  [Am7]", lines[1])
+        assertEquals("Quando [C]eu [G]era criança", lines[2])
+    }
+
+    @Test
+    fun toChordProBody_keepsTabStaffOutsideChordLine() {
+        val raw = "   <b>C7M</b>\nE|-----------------------------------------|"
+        val lines = CifraClub.toChordProBody(raw).lines()
+
+        assertEquals("   [C7M]", lines[0])
+        assertEquals("E|-----------------------------------------|", lines[1])
+    }
+
+    @Test
     fun parsePrintSheet_metadataAndBody() {
         val html = """
             <html><body>
@@ -103,6 +124,46 @@ class CifraClubTest {
     fun parsePrintSheet_returnsNullWithoutPre() {
         val html = "<h1>Título</h1><p>sem acordes</p>"
         assertEquals(null, CifraClub.parsePrintSheet(html))
+    }
+
+    @Test
+    fun parseRegularSheet_ignoresScreenReaderOnlyArtistHeading() {
+        val html = """
+            <html><body>
+            <h1>Belive It's True</h1>
+            <h2 class="u-srOnly" id="header-title">Menu principal</h2>
+            <h2>Tuatha De Danann</h2>
+            <button data-anchor="--chord-tone">C</button>
+            <pre><b>Am</b>   <b>G</b>
+            primeira linha</pre>
+            </body></html>
+        """.trimIndent()
+        val sheet = CifraClub.parseRegularSheet(html)
+
+        assertEquals("Belive It's True", sheet?.title)
+        assertEquals("Tuatha De Danann", sheet?.artist)
+    }
+
+    @Test
+    fun songPrintUrl_stripsShareFragmentAndPrincipalPage() {
+        assertEquals(
+            "https://www.cifraclub.com.br/tuatha-de-danann-musicas/belive-its-true/imprimir.html",
+            CifraClub.songPrintUrl(
+                "https://www.cifraclub.com.br/tuatha-de-danann-musicas/belive-its-true/" +
+                    "principal.html#instrument=guitar&key=3"
+            )
+        )
+    }
+
+    @Test
+    fun songPrintUrl_normalizesPrintQueryAndPlainSongUrl() {
+        val base = "https://www.cifraclub.com.br/legiao-urbana/tempo-perdido/imprimir.html"
+        assertEquals(base, CifraClub.songPrintUrl("$base?x=1"))
+        assertEquals(base, CifraClub.songPrintUrl("https://www.cifraclub.com.br/legiao-urbana/tempo-perdido/"))
+        assertEquals(
+            "https://cifraclub.com.br/legiao-urbana/tempo-perdido/imprimir.html",
+            CifraClub.songPrintUrl("cifraclub.com.br/legiao-urbana/tempo-perdido")
+        )
     }
 
     @Test

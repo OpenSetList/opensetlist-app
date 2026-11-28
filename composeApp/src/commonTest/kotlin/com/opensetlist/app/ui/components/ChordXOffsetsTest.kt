@@ -1,5 +1,6 @@
 package com.opensetlist.app.ui.components
 
+import com.opensetlist.app.model.ChordProSegment
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -47,5 +48,22 @@ class ChordXOffsetsTest {
     fun singleChordKeepsNaturalColumn() {
         val xs = chordXOffsets(listOf(3 to "C#m"), advancePx = 8f, gapPx = 2f, chordWidthPx = { 4f })
         assertEquals(24f, xs.single())
+    }
+
+    @Test
+    fun chordOnlyLineCountsChordNamesAsColumns() {
+        val segments = listOf(
+            ChordProSegment(text = "   "),
+            ChordProSegment(text = "", chord = "Am"),
+            ChordProSegment(text = "                  "),
+            ChordProSegment(text = "", chord = "G"),
+            ChordProSegment(text = "                "),
+            ChordProSegment(text = "", chord = "C")
+        )
+
+        assertEquals(
+            listOf(3 to "Am", 23 to "G", 40 to "C"),
+            chordOnlyColumns(segments)
+        )
     }
 }

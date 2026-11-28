@@ -295,13 +295,38 @@ object CifraClub {
         return a == b || a.contains(b) || b.contains(a)
     }
 
-    /** Obtém a cifra a partir de uma URL colada (da própria página ou da de impressão). */
+    /** Monta a URL de impressão a partir de qualquer página da música (share, normal ou impressão). */
+    internal fun songPrintUrl(raw: String): String? {
+        val clean = raw.trim()
+            .substringBefore('#')
+            .substringBefore('?')
+            .trim()
+            .trimEnd('/')
+        if (clean.isBlank()) return null
+        val withScheme = when {
+            clean.contains("://") -> clean
+            clean.contains("cifraclub.com.br") -> "https://$clean"
+            clean.startsWith('/') -> "$BASE_URL$clean"
+            else -> return null
+        }
+        val schemeEnd = withScheme.indexOf("://")
+        if (schemeEnd < 0) return null
+        val prefix = withScheme.substring(0, schemeEnd + 3)
+        val segments = withScheme.substring(schemeEnd + 3)
+            .split('/')
+            .filter { it.isNotBlank() }
+            .toMutableList()
+        if (segments.lastOrNull()?.endsWith(".html", ignoreCase = true) == true) {
+            segments.removeAt(segments.lastIndex)
+        }
+        if (segments.size < 2) return null
+        return "$prefix${segments.joinToString("/")}/imprimir.html"
+    }
+
+    /** Obtém a cifra a partir de uma URL colada/compartilhada de qualquer página da música. */
     suspend fun fetchSongByUrl(url: String): CifraSheet? {
-        val clean = url.trim().substringBefore("?")
-        val base = clean
-            .let { if (it.endsWith("imprimir.html")) it.substringBefore("imprimir.html") else it }
-            .let { if (it.endsWith("/")) it else "$it/" }
-        return fetchSong("${base}imprimir.html") ?: fetchSong(base)
+        val printUrl = songPrintUrl(url) ?: return null
+        return fetchSong(printUrl) ?: fetchSong("${printUrl.substringBeforeLast('/')}/")
     }
 
     /** Tenta a URL direta `/<artista>/<música>/` (sem precisar listar o artista). */
@@ -341,7 +366,7 @@ object CifraClub {
     internal fun parsePrintSheet(html: String): CifraSheet? {
         val clean = stripHtmlComments(html)
         val title = firstTagText(clean, "h1") ?: return null
-        val artist = firstTagText(clean, "h2").orEmpty().takeIf { it.isNotBlank() }
+        val artist = firstVisibleTagText(clean, "h2").takeIf { it?.isNotBlank() == true }
             ?: "Artista"
         val composer = Regex(
             "Composi(?:ç(?:ã|&#227;)o|&#231;(?:ã|&#227;)o|cao)\\s*(?:de:)?\\s*(.*?)</small>",
@@ -363,7 +388,7 @@ object CifraClub {
     internal fun parseRegularSheet(html: String): CifraSheet? {
         val clean = stripHtmlComments(html)
         val title = firstTagText(clean, "h1") ?: return null
-        val artist = firstTagText(clean, "h2").orEmpty().takeIf { it.isNotBlank() } ?: "Artista"
+        val artist = firstVisibleTagText(clean, "h2").takeIf { it?.isNotBlank() == true } ?: "Artista"
         val key = dataAnchor(clean, "--chord-tone")?.trim()?.split(Regex("\\s+"))?.firstOrNull() ?: ""
         val capo = regexFirst(
             clean,
@@ -390,6 +415,12 @@ object CifraClub {
 
     private fun firstTagText(html: String, tag: String): String? =
         regexFirst(html, Regex("<$tag[^>]*>(.*?)</$tag>", RegexOption.DOT_MATCHES_ALL))?.trim()
+
+    private fun firstVisibleTagText(html: String, tag: String): String? =
+        Regex("<$tag([^>]*)>(.*?)</$tag>", RegexOption.DOT_MATCHES_ALL)
+            .findAll(html)
+            .firstOrNull { !it.groupValues[1].contains("u-srOnly", ignoreCase = true) }
+            ?.groupValues?.getOrNull(2)?.trim()
 
     private fun dataAnchor(html: String, anchor: String): String? =
         regexFirst(html, Regex("<button[^>]*data-anchor=\"$anchor\"[^>]*>(.*?)</button>", RegexOption.DOT_MATCHES_ALL))
@@ -449,19 +480,33 @@ object CifraClub {
         val normalized = raw
             .replace(Regex("<br\\s*/?>", RegexOption.IGNORE_CASE), "\n")
             .replaceEntities()
-        val lines = normalized.split("\n")
         val out = StringBuilder()
         var pending: List<Pair<Int, String>>? = null
 
-        for (rawLine in lines) {
-            val a = analyzeLine(rawLine)
+        for (rawLine in normalized.split("\n")) {
+            val label = LINE_LABEL.find(rawLine)
+            val line = if (label != null) rawLine.removeRange(label.range) else rawLine
+            if (label != null) {
+                flushPending(out, pending)
+                pending = null
+                out.appendLine("{comment: ${label.groupValues[1].trim()}}")
+                if (line.isBlank()) continue
+            }
+
+            val a = analyzeLine(line)
             when {
                 a.chords.isEmpty() && a.plain.isBlank() -> {
                     flushPending(out, pending)
                     pending = null
                     out.appendLine()
                 }
+                isTabStaffLine(a.plain) -> {
+                    flushPending(out, pending)
+                    pending = null
+                    out.appendLine(a.plain)
+                }
                 a.chords.isNotEmpty() && a.isChordOnlyLine -> {
+                    flushPending(out, pending)
                     pending = a.chords
                 }
                 pending != null -> {
@@ -480,10 +525,21 @@ object CifraClub {
         return out.toString().trimEnd('\n')
     }
 
+    private val LINE_LABEL = Regex("^\\s*\\[([^\\[\\]]+)\\]")
+    private val TAB_STAFF_LINE = Regex("^\\s*[A-Za-z]\\s*\\|")
+
+    private fun isTabStaffLine(text: String): Boolean = TAB_STAFF_LINE.containsMatchIn(text)
+
     private fun flushPending(out: StringBuilder, pending: List<Pair<Int, String>>?) {
-        if (pending != null && pending.isNotEmpty()) {
-            out.appendLine(pending.joinToString(" ") { "[${it.second}]" })
+        if (pending.isNullOrEmpty()) return
+        val sb = StringBuilder()
+        var col = 0
+        for ((target, chord) in pending) {
+            repeat(maxOf(0, target - col)) { sb.append(' ') }
+            sb.append('[').append(chord).append(']')
+            col = target + chord.length
         }
+        out.appendLine(sb.toString())
     }
 
     /** Analisa uma linha crua da cifra e devolve o texto plano + acordes por coluna. */
