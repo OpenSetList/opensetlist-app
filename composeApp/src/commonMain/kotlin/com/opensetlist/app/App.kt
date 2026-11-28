@@ -1,13 +1,16 @@
 package com.opensetlist.app
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.padding
@@ -24,6 +27,7 @@ import androidx.compose.material.icons.filled.Menu
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Checkbox
+import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.DrawerValue
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
@@ -106,7 +110,9 @@ import com.opensetlist.app.ui.screens.TagsScreen
 import com.opensetlist.app.ui.theme.AppTheme
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
 
 /**
  * Telas navegáveis do app e seus parâmetros.
@@ -164,6 +170,7 @@ fun App(
     var keepScreenOnPlaylist by remember { mutableStateOf(settingsStore.keepScreenOnPlaylist()) }
     var keepScreenOnAlways by remember { mutableStateOf(settingsStore.keepScreenOnAlways()) }
 
+    var isLoading by remember { mutableStateOf(true) }
     var songs by remember { mutableStateOf(emptyList<Song>()) }
     var setlists by remember { mutableStateOf(emptyList<Setlist>()) }
     var artists by remember { mutableStateOf(emptyList<Artist>()) }
@@ -316,8 +323,14 @@ fun App(
     }
 
     LaunchedEffect(Unit) {
-        repository.seedIfEmpty()
-        reload()
+        try {
+            withContext(Dispatchers.Default) {
+                repository.seedIfEmpty()
+                reload()
+            }
+        } finally {
+            isLoading = false
+        }
     }
 
     fun showMessage(message: String) {
@@ -1193,6 +1206,27 @@ fun App(
                                     logReturnTarget = null
                                 }
                             )
+                        }
+                    }
+
+                    if (isLoading) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .background(MaterialTheme.colorScheme.surface),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Column(
+                                horizontalAlignment = Alignment.CenterHorizontally,
+                                verticalArrangement = Arrangement.spacedBy(12.dp)
+                            ) {
+                                CircularProgressIndicator()
+                                Text(
+                                    text = AppStrings.loadingSongs,
+                                    style = MaterialTheme.typography.bodyMedium,
+                                    color = MaterialTheme.colorScheme.onSurfaceVariant
+                                )
+                            }
                         }
                     }
                 }
