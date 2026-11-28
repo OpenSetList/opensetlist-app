@@ -1,4 +1,4 @@
-Organize seu repertório, monte setlists de shows e pratique com o OpenSetList — o aplicativo de setlists e cifras para músicos, 100% offline.
+Organize seu repertório, monte setlists de shows e pratique com o OpenSetList — o aplicativo de setlists e cifras para músicos. Ele funciona offline no dia a dia; a busca e a importação de cifras na internet são opcionais e exigem conexão.
 
 Músicas e cifras
 - Editor completo de cifras no formato ChordPro: letra, acordes, tom, BPM, capo, compasso, duração e link para o vídeo no YouTube.
@@ -6,6 +6,7 @@ Músicas e cifras
 - Rolagem automática com controle de velocidade para praticar no seu ritmo.
 - Oculte os acordes para cantar junto, ajuste o tamanho da letra e use a busca no texto.
 - Suporte a pedal Bluetooth (próxima/anterior/play-pause) para não soltar o instrumento.
+- Busca online opcional: encontre e importe cifras do Cifra Club e do Ultimate Guitar; requer internet, e todas as outras funções funcionam offline.
 
 Setlists para gigs
 - Monte a ordem das músicas por arrastar e deslize entre elas no visualizador.
@@ -20,4 +21,4 @@ Organização e backup
 
 Multiplataforma e aberto
 - Android, iOS e desktop (Windows/macOS/Linux), com código aberto sob licença MIT.
-- Sem contas, sem anúncios, sem coleta de dados. Seus dados ficam no seu aparelho.
+- Sem contas, sem anúncios e sem analytics. Sua biblioteca fica no seu aparelho; só as buscas online que você inicia saem dele.

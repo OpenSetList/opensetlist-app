@@ -5,7 +5,7 @@
 
 Aplicativo multiplataforma de **setlists e cifras** para músicos, construído com **Kotlin Multiplatform** + **Compose Multiplatform** + **SQLDelight**.
 
-Organize suas músicas, monte setlists para shows/gigs, transponha cifras na hora e acompanhe o repertório — tudo offline, no Android, iOS e desktop.
+Organize suas músicas, monte setlists para shows/gigs, transponha cifras na hora e acompanhe o repertório — funciona offline no dia a dia, com busca de cifras na internet opcional, no Android, iOS e desktop.
 
 ## Intuito
 
