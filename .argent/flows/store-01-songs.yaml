@@ -1,0 +1,5 @@
+steps:
+  - launch: com.opensetlist.app
+  - await: { visible: { text: Todas as Músicas } }
+  - await: { visible: { text: Garota de Ipanema } }
+  - await: { idle: true }

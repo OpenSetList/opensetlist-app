@@ -1,0 +1,11 @@
+steps:
+  - launch: com.opensetlist.app
+  - await: { visible: { text: Menu } }
+  - tap: { text: Menu }
+  - await: { visible: { text: Set Lists } }
+  - tap: { text: Set Lists }
+  - await: { visible: { text: MPB Classics } }
+  - tap: { text: MPB Classics }
+  - await: { visible: { text: Garota de Ipanema } }
+  - await: { visible: { text: Adicionar música } }
+  - await: { idle: true }

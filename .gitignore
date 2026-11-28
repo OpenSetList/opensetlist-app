@@ -34,3 +34,7 @@ SESSION.md
 current_session.txt
 tmp/
 bkp/
+
+# goldie generated artifacts
+goldie/out/
+goldie.design.json

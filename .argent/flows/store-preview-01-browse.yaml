@@ -1,0 +1,8 @@
+executionPrerequisite: >-
+  App freshly restarted by goldie, settled on the "Todas as Músicas" list.
+steps:
+  - await: { visible: { text: Todas as Músicas } }
+  - wait: 1200
+  - tap: { text: Garota de Ipanema }
+  - await: { visible: { text: Tom: F } }
+  - wait: 900
