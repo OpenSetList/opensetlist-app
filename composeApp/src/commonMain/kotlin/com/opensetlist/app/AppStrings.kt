@@ -8,6 +8,7 @@ package com.opensetlist.app
 object AppStrings {
     val appName = "OpenSetlist"
     val splashDevelopedBy = "Desenvolvido por Ruanitto"
+    val loadingSongs = "Carregando músicas..."
 
     val cancel = "Cancelar"
     val save = "Salvar"
