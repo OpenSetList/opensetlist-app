@@ -1,4 +1,4 @@
-Organize your repertoire, build gig setlists and practice with OpenSetList — the setlists and chords app for musicians, 100% offline.
+Organize your repertoire, build gig setlists and practice with OpenSetList — the setlists and chords app for musicians. It works offline for everyday use; searching and importing chords from the web is optional and requires an internet connection.
 
 Songs & chords
 - Full ChordPro editor: lyrics, chords, key, BPM, capo, time signature, duration and a YouTube link.
@@ -6,6 +6,7 @@ Songs & chords
 - Auto-scroll with speed control to practice at your own pace.
 - Hide chords to sing along, resize the lyrics and search within the text.
 - Bluetooth pedal support (next/previous/play-pause) so you can keep your instrument in hand.
+- Optional web search: find and import chords from Cifra Club and Ultimate Guitar; requires internet access, while all other features work offline.
 
 Setlists for gigs
 - Drag to reorder songs and swipe between them in the viewer.
@@ -20,4 +21,4 @@ Organization & backup
 
 Multiplatform & open
 - Android, iOS and desktop (Windows/macOS/Linux), open source under the MIT license.
-- No accounts, no ads, no data collection. Your data stays on your device.
+- No accounts, no ads, no analytics. Your library stays on your device; only the web searches you start yourself leave it.
