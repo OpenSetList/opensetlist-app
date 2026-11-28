@@ -1,0 +1,4 @@
+- English language: switch between Portuguese and English in Settings. The whole interface is translated and your choice is saved.
+- Edit your setlists: change name, date/time and location without recreating the setlist.
+- Fixed chord import: shared CifraClub links now work from any page of a song.
+- Faster experience: loading indicator when opening the app, plus text and UI tweaks.

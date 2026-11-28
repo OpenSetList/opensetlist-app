@@ -1,0 +1,4 @@
+- App em inglês: escolha entre Português e Inglês em Configurações. Toda a interface é traduzida e a preferência fica salva.
+- Edite suas setlists: altere nome, data/hora e local sem precisar recriar a setlist.
+- Importação de cifras corrigida: links compartilhados do CifraClub funcionam a partir de qualquer página da música.
+- Mais agilidade: indicador de carregamento ao abrir o app e ajustes de textos e interface.
