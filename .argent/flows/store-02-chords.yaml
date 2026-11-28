@@ -1,0 +1,7 @@
+steps:
+  - launch: com.opensetlist.app
+  - await: { visible: { text: Garota de Ipanema } }
+  - tap: { text: Garota de Ipanema }
+  - await: { visible: { text: "Tom: F" } }
+  - await: { visible: { text: Olha que coisa mais linda } }
+  - await: { idle: true }

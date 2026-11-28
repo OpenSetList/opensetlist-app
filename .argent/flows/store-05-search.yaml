@@ -1,0 +1,9 @@
+steps:
+  - launch: com.opensetlist.app
+  - await: { visible: { text: Buscar músicas e setlists... } }
+  - tap: { text: Buscar músicas e setlists... }
+  - tool: keyboard
+    args: { text: Ipanema }
+  - await: { visible: { text: Garota de Ipanema } }
+  - await: { visible: { text: Tom Jobim } }
+  - await: { idle: true }

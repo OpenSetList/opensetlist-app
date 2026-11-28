@@ -1,0 +1,9 @@
+executionPrerequisite: >-
+  Chord viewer open on "Garota de Ipanema", settled at the top of the chords.
+steps:
+  - await: { visible: { text: Olha que coisa mais linda } }
+  - wait: 900
+  - tool: gesture-swipe
+    args: { fromX: 0.5, fromY: 0.78, toX: 0.5, toY: 0.32, durationMs: 800 }
+  - await: { visible: { text: Ah, por que estou tão sozinho? } }
+  - wait: 1200

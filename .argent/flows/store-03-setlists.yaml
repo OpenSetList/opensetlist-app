@@ -1,0 +1,8 @@
+steps:
+  - launch: com.opensetlist.app
+  - await: { visible: { text: Menu } }
+  - tap: { text: Menu }
+  - await: { visible: { text: Set Lists } }
+  - tap: { text: Set Lists }
+  - await: { visible: { text: MPB Classics } }
+  - await: { idle: true }
