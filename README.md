@@ -7,6 +7,22 @@ Aplicativo multiplataforma de **setlists e cifras** para músicos, construído c
 
 Organize suas músicas, monte setlists para shows/gigs, transponha cifras na hora e acompanhe o repertório — funciona offline no dia a dia, com busca de cifras na internet opcional, no Android, iOS e desktop.
 
+## Prints
+
+Capturas do app (as mesmas usadas na página do F-Droid). Clique para ver em tamanho completo.
+
+| Biblioteca de músicas | Visualizador de cifra |
+|---|---|
+| [<img src="fastlane/metadata/android/pt-BR/images/phoneScreenshots/1.png" width="220" alt="Biblioteca de músicas do OpenSetList">](fastlane/metadata/android/pt-BR/images/phoneScreenshots/1.png) | [<img src="fastlane/metadata/android/pt-BR/images/phoneScreenshots/2.png" width="220" alt="Visualizador de cifras do OpenSetList">](fastlane/metadata/android/pt-BR/images/phoneScreenshots/2.png) |
+
+| Lista de setlists | Setlist aberta |
+|---|---|
+| [<img src="fastlane/metadata/android/pt-BR/images/phoneScreenshots/3.png" width="220" alt="Lista de setlists do OpenSetList">](fastlane/metadata/android/pt-BR/images/phoneScreenshots/3.png) | [<img src="fastlane/metadata/android/pt-BR/images/phoneScreenshots/4.png" width="220" alt="Setlist aberta do OpenSetList">](fastlane/metadata/android/pt-BR/images/phoneScreenshots/4.png) |
+
+| Busca e ordenação | |
+|---|---|
+| [<img src="fastlane/metadata/android/pt-BR/images/phoneScreenshots/5.png" width="220" alt="Busca e ordenação no OpenSetList">](fastlane/metadata/android/pt-BR/images/phoneScreenshots/5.png) | |
+
 ## Intuito
 
 O OpenSetlist nasce da necessidade de um músico que quer:
