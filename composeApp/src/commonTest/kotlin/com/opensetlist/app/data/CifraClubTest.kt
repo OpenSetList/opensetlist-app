@@ -72,6 +72,27 @@ class CifraClubTest {
     }
 
     @Test
+    fun toChordProBody_keepsChordOnlyColumnsAndConvertsLabels() {
+        val raw = "[Intro] <b>C7M</b>  <b>Am7</b>\n" +
+            "        <b>C</b>  <b>G</b>\n" +
+            "Quando eu era criança"
+        val lines = CifraClub.toChordProBody(raw).lines()
+
+        assertEquals("{comment: Intro}", lines[0])
+        assertEquals(" [C7M]  [Am7]", lines[1])
+        assertEquals("Quando [C]eu [G]era criança", lines[2])
+    }
+
+    @Test
+    fun toChordProBody_keepsTabStaffOutsideChordLine() {
+        val raw = "   <b>C7M</b>\nE|-----------------------------------------|"
+        val lines = CifraClub.toChordProBody(raw).lines()
+
+        assertEquals("   [C7M]", lines[0])
+        assertEquals("E|-----------------------------------------|", lines[1])
+    }
+
+    @Test
     fun parsePrintSheet_metadataAndBody() {
         val html = """
             <html><body>

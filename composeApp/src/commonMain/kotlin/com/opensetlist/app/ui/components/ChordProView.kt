@@ -360,33 +360,6 @@ private fun ChordLine(
         return
     }
 
-    // Linha com apenas acordes e sem letra: mantém a renderização legada.
-    if (textContent.isBlank()) {
-        val chordLine = StringBuilder()
-        for (seg in segments) {
-            chordLine.append(" ".repeat(seg.text.length))
-            if (seg.chord != null) {
-                if (chordLine.isNotEmpty() && chordLine.last() != ' ') chordLine.append(' ')
-                chordLine.append(seg.chord)
-            }
-        }
-        Text(
-            text = chordLine.toString(),
-            fontFamily = FontFamily.Monospace,
-            fontSize = (fontSize - 1f).sp,
-            fontWeight = FontWeight.Bold,
-            color = MaterialTheme.colorScheme.primary,
-            lineHeight = (fontSize * 1.4f).sp,
-            style = highlightStyle
-        )
-        return
-    }
-
-    // Pré-quebra a linha em pedaços que cabem na largura disponível, alinhados
-    // a limites de palavra (assim o acorde nunca se separa da sílaba). Cada
-    // pedaço é renderizado como faixa de acordes + linha de letra, de forma
-    // determinística (monoespaçada), sem overlay de canvas.
-    val words = buildLyricWords(segments, textContent)
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     val lyricStyle = TextStyle(
@@ -399,8 +372,23 @@ private fun ChordLine(
     }
 
     BoxWithConstraints(modifier = Modifier.fillMaxWidth()) {
+        if (textContent.isBlank()) {
+            ChunkLine(
+                chunk = Chunk(text = "", chords = chordOnlyColumns(segments)),
+                fontSize = fontSize,
+                lyricAdvancePx = lyricAdvancePx,
+                isHighlighted = isHighlighted
+            )
+            return@BoxWithConstraints
+        }
+
+        // Pré-quebra a linha em pedaços que cabem na largura disponível, alinhados
+        // a limites de palavra (assim o acorde nunca se separa da sílaba). Cada
+        // pedaço é renderizado como faixa de acordes + linha de letra, de forma
+        // determinística (monoespaçada), sem overlay de canvas.
         val maxWidthPx = with(density) { maxWidth.toPx() }
-        val chunks = breakChunks(words, measurer, lyricStyle, maxWidthPx).map { buildChunk(it) }
+        val chunks = breakChunks(buildLyricWords(segments, textContent), measurer, lyricStyle, maxWidthPx)
+            .map { buildChunk(it) }
         Column {
             chunks.forEach { chunk ->
                 ChunkLine(
@@ -533,6 +521,16 @@ private fun buildChunk(words: List<LyricWord>): Chunk {
         cursor += w.text.length
     }
     return Chunk(text.toString(), chords)
+}
+
+internal fun chordOnlyColumns(segments: List<ChordProSegment>): List<Pair<Int, String>> {
+    val chords = mutableListOf<Pair<Int, String>>()
+    var column = 0
+    for (seg in segments) {
+        if (seg.chord != null) chords.add(column to seg.chord!!)
+        column += seg.text.length + (seg.chord?.length ?: 0)
+    }
+    return chords
 }
 
 /**

@@ -480,19 +480,33 @@ object CifraClub {
         val normalized = raw
             .replace(Regex("<br\\s*/?>", RegexOption.IGNORE_CASE), "\n")
             .replaceEntities()
-        val lines = normalized.split("\n")
         val out = StringBuilder()
         var pending: List<Pair<Int, String>>? = null
 
-        for (rawLine in lines) {
-            val a = analyzeLine(rawLine)
+        for (rawLine in normalized.split("\n")) {
+            val label = LINE_LABEL.find(rawLine)
+            val line = if (label != null) rawLine.removeRange(label.range) else rawLine
+            if (label != null) {
+                flushPending(out, pending)
+                pending = null
+                out.appendLine("{comment: ${label.groupValues[1].trim()}}")
+                if (line.isBlank()) continue
+            }
+
+            val a = analyzeLine(line)
             when {
                 a.chords.isEmpty() && a.plain.isBlank() -> {
                     flushPending(out, pending)
                     pending = null
                     out.appendLine()
                 }
+                isTabStaffLine(a.plain) -> {
+                    flushPending(out, pending)
+                    pending = null
+                    out.appendLine(a.plain)
+                }
                 a.chords.isNotEmpty() && a.isChordOnlyLine -> {
+                    flushPending(out, pending)
                     pending = a.chords
                 }
                 pending != null -> {
@@ -511,10 +525,21 @@ object CifraClub {
         return out.toString().trimEnd('\n')
     }
 
+    private val LINE_LABEL = Regex("^\\s*\\[([^\\[\\]]+)\\]")
+    private val TAB_STAFF_LINE = Regex("^\\s*[A-Za-z]\\s*\\|")
+
+    private fun isTabStaffLine(text: String): Boolean = TAB_STAFF_LINE.containsMatchIn(text)
+
     private fun flushPending(out: StringBuilder, pending: List<Pair<Int, String>>?) {
-        if (pending != null && pending.isNotEmpty()) {
-            out.appendLine(pending.joinToString(" ") { "[${it.second}]" })
+        if (pending.isNullOrEmpty()) return
+        val sb = StringBuilder()
+        var col = 0
+        for ((target, chord) in pending) {
+            repeat(maxOf(0, target - col)) { sb.append(' ') }
+            sb.append('[').append(chord).append(']')
+            col = target + chord.length
         }
+        out.appendLine(sb.toString())
     }
 
     /** Analisa uma linha crua da cifra e devolve o texto plano + acordes por coluna. */
