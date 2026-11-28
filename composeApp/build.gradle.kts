@@ -8,7 +8,7 @@ plugins {
     alias(libs.plugins.sqldelight)
 }
 
-val appVersionName = "1.2.0"
+val appVersionName = "1.3.0"
 
 sqldelight {
     databases {
