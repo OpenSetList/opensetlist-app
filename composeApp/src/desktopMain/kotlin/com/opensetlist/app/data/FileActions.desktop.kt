@@ -3,6 +3,7 @@ package com.opensetlist.app.data
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
+import com.opensetlist.app.AppStrings
 import java.awt.Desktop
 import java.io.File
 import java.net.URI
@@ -28,7 +29,7 @@ actual fun rememberFileActions(
         FileActions(
             importFile = {
                 val chooser = JFileChooser().apply {
-                    dialogTitle = "Importar"
+                    dialogTitle = AppStrings.importAction
                     fileSelectionMode = JFileChooser.FILES_ONLY
                 }
                 if (chooser.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) {
@@ -39,7 +40,7 @@ actual fun rememberFileActions(
             },
             saveFile = { fileName, _ ->
                 val chooser = JFileChooser().apply {
-                    dialogTitle = "Salvar"
+                    dialogTitle = AppStrings.save
                     selectedFile = File(sanitizeFileName(fileName))
                 }
                 if (chooser.showSaveDialog(null) == JFileChooser.APPROVE_OPTION) {
@@ -83,7 +84,7 @@ actual fun rememberFileActions(
             },
             saveProBatch = { files, onProgress, isCancelled ->
                 val chooser = JFileChooser().apply {
-                    dialogTitle = "Exportar músicas (.pro)"
+                    dialogTitle = AppStrings.exportProBatch
                     fileSelectionMode = JFileChooser.DIRECTORIES_ONLY
                 }
                 if (chooser.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) {

@@ -17,6 +17,7 @@ import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.FileProvider
+import com.opensetlist.app.AppStrings
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -184,7 +185,7 @@ actual fun rememberFileActions(
                     putExtra(Intent.EXTRA_SUBJECT, fileName)
                     addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
                 }
-                shareLauncher.launch(Intent.createChooser(intent, "Compartilhar"))
+                shareLauncher.launch(Intent.createChooser(intent, AppStrings.shareAction))
             }
             return
         }
@@ -202,7 +203,7 @@ actual fun rememberFileActions(
                 putExtra(Intent.EXTRA_SUBJECT, fileName)
                 addFlags(Intent.FLAG_GRANT_READ_URI_PERMISSION)
             }
-            shareLauncher.launch(Intent.createChooser(intent, "Compartilhar"))
+            shareLauncher.launch(Intent.createChooser(intent, AppStrings.shareAction))
         }
     }
 

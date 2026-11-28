@@ -1,5 +1,6 @@
 package com.opensetlist.app.data
 
+import com.opensetlist.app.AppStrings
 import kotlin.time.TimeMark
 
 /**
@@ -58,5 +59,5 @@ fun formatSecondsClock(totalSeconds: Long): String {
  */
 fun formatElapsedSeconds(start: TimeMark): String {
     val tenths = start.elapsedNow().inWholeMilliseconds / 100
-    return "${tenths / 10},${tenths % 10} s"
+    return AppStrings.elapsedSeconds(tenths / 10, tenths % 10)
 }

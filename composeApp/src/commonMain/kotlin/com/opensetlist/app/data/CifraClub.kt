@@ -1,5 +1,6 @@
 package com.opensetlist.app.data
 
+import com.opensetlist.app.AppStrings
 import io.ktor.client.HttpClient
 import io.ktor.client.request.get
 import io.ktor.client.request.header
@@ -42,14 +43,14 @@ sealed class CifraSearchOutcome {
 fun CifraSheet.toImportBody(): String {
     val sb = StringBuilder()
     if (title.isNotBlank()) sb.appendLine("{title: $title}")
-    if (artist.isNotBlank() && artist != "Artista") sb.appendLine("{artist: $artist}")
+    if (artist.isNotBlank() && artist != AppStrings.defaultArtistName) sb.appendLine("{artist: $artist}")
     if (composer.isNotBlank()) sb.appendLine("{composer: $composer}")
     if (key.isNotBlank()) sb.appendLine("{key: $key}")
     if (capo.isNotBlank()) sb.appendLine("{capo: $capo}")
     val trimmedBody = body.trim()
     if (tuning.isNotBlank() && trimmedBody.isNotEmpty()) {
         sb.appendLine()
-        sb.appendLine("(afinação: $tuning)")
+        sb.appendLine(AppStrings.tuningNote(tuning))
     }
     if (trimmedBody.isNotEmpty()) {
         sb.appendLine()
@@ -367,7 +368,7 @@ object CifraClub {
         val clean = stripHtmlComments(html)
         val title = firstTagText(clean, "h1") ?: return null
         val artist = firstVisibleTagText(clean, "h2").takeIf { it?.isNotBlank() == true }
-            ?: "Artista"
+            ?: AppStrings.defaultArtistName
         val composer = Regex(
             "Composi(?:ç(?:ã|&#227;)o|&#231;(?:ã|&#227;)o|cao)\\s*(?:de:)?\\s*(.*?)</small>",
             RegexOption.IGNORE_CASE
@@ -388,7 +389,8 @@ object CifraClub {
     internal fun parseRegularSheet(html: String): CifraSheet? {
         val clean = stripHtmlComments(html)
         val title = firstTagText(clean, "h1") ?: return null
-        val artist = firstVisibleTagText(clean, "h2").takeIf { it?.isNotBlank() == true } ?: "Artista"
+        val artist = firstVisibleTagText(clean, "h2").takeIf { it?.isNotBlank() == true }
+            ?: AppStrings.defaultArtistName
         val key = dataAnchor(clean, "--chord-tone")?.trim()?.split(Regex("\\s+"))?.firstOrNull() ?: ""
         val capo = regexFirst(
             clean,

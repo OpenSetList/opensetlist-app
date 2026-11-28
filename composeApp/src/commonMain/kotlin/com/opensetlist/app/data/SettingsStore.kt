@@ -15,7 +15,9 @@ class SettingsStore(
     val keepScreenOnPlaylist: () -> Boolean,
     val setKeepScreenOnPlaylist: (Boolean) -> Unit,
     val keepScreenOnAlways: () -> Boolean,
-    val setKeepScreenOnAlways: (Boolean) -> Unit
+    val setKeepScreenOnAlways: (Boolean) -> Unit,
+    val language: () -> String,
+    val setLanguage: (String) -> Unit
 )
 
 /**

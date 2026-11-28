@@ -2,6 +2,7 @@ package com.opensetlist.app.data
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import com.opensetlist.app.AppStrings
 import com.opensetlist.app.model.Artist
 import com.opensetlist.app.model.BackupData
 import com.opensetlist.app.model.Setlist
@@ -27,7 +28,7 @@ actual fun rememberBackupActions(
         BackupActions(
             importBackup = {
                 val chooser = JFileChooser().apply {
-                    dialogTitle = "Importar backup"
+                    dialogTitle = AppStrings.importBackupFile
                     fileSelectionMode = JFileChooser.FILES_ONLY
                 }
                 if (chooser.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) {

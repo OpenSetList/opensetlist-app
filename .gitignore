@@ -17,6 +17,7 @@ captures/
 .externalNativeBuild
 .cxx
 composeApp/release/
+androidApp/release/
 
 # iOS
 iosApp/Pods

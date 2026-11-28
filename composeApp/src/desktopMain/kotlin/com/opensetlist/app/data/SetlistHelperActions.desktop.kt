@@ -2,6 +2,7 @@ package com.opensetlist.app.data
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import com.opensetlist.app.AppStrings
 import com.opensetlist.app.model.HelperSetlist
 import com.opensetlist.app.model.SetlistHelperBackup
 import com.opensetlist.app.model.Song
@@ -21,7 +22,7 @@ actual fun rememberSetlistHelperActions(
         SetlistHelperActions(
             importBackup = {
                 val chooser = JFileChooser().apply {
-                    dialogTitle = "Importar backup do SetList Helper"
+                    dialogTitle = AppStrings.importSetlistHelperFile
                     fileSelectionMode = JFileChooser.FILES_ONLY
                 }
                 if (chooser.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) {
@@ -90,11 +91,11 @@ private fun parseSetlistHelperDb(file: File): SetlistHelperBackup? {
                 ).use { rs ->
                     while (rs.next()) {
                         val id = rs.getLong(1)
-                        val title = rs.getString(2)?.ifBlank { "Música sem título" }
-                            ?: "Música sem título"
+                        val title = rs.getString(2)?.ifBlank { AppStrings.untitledSong }
+                            ?: AppStrings.untitledSong
                         val artistId = rs.getLong(5)
-                        val artist = if (rs.wasNull()) "Artista desconhecido"
-                        else artists[artistId] ?: "Artista desconhecido"
+                        val artist = if (rs.wasNull()) AppStrings.unknownArtist
+                        else artists[artistId] ?: AppStrings.unknownArtist
                         val time = SetlistHelperMapping.buildTimeSignature(
                             rs.getLong(8).takeIf { !rs.wasNull() },
                             rs.getLong(9).takeIf { !rs.wasNull() }
@@ -162,8 +163,8 @@ private fun parseSetlistHelperDb(file: File): SetlistHelperBackup? {
                             val date = if (rs.wasNull() || dateMillis <= 0) 0L else dateMillis
                             setlists.add(
                                 HelperSetlist(
-                                    name = rs.getString(2)?.ifBlank { "Setlist importada" }
-                                        ?: "Setlist importada",
+                                    name = rs.getString(2)?.ifBlank { AppStrings.importedSetlistName }
+                                        ?: AppStrings.importedSetlistName,
                                     date = date,
                                     location = rs.getString(3) ?: "",
                                     songIds = songIdBySetlist[setId] ?: emptyList()

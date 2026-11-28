@@ -2,12 +2,14 @@ package com.opensetlist.app.data
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import com.opensetlist.app.LANGUAGE_PORTUGUESE
 import java.util.prefs.Preferences
 
 private const val KEY_DARK_MODE = "dark_mode"
 private const val KEY_KEEP_SCREEN_ON_VIEWER = "keep_screen_on_viewer"
 private const val KEY_KEEP_SCREEN_ON_PLAYLIST = "keep_screen_on_playlist"
 private const val KEY_KEEP_SCREEN_ON_ALWAYS = "keep_screen_on_always"
+private const val KEY_LANGUAGE = "language"
 
 /**
  * Persistência de preferências no desktop (java.util.prefs).
@@ -40,6 +42,11 @@ actual fun rememberSettingsStore(): SettingsStore {
             keepScreenOnAlways = { prefs.getBoolean(KEY_KEEP_SCREEN_ON_ALWAYS, false) },
             setKeepScreenOnAlways = { value ->
                 prefs.putBoolean(KEY_KEEP_SCREEN_ON_ALWAYS, value)
+                prefs.flush()
+            },
+            language = { prefs.get(KEY_LANGUAGE, LANGUAGE_PORTUGUESE) },
+            setLanguage = { value ->
+                prefs.put(KEY_LANGUAGE, value)
                 prefs.flush()
             }
         )

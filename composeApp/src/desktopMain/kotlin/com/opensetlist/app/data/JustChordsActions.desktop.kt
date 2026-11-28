@@ -2,6 +2,7 @@ package com.opensetlist.app.data
 
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
+import com.opensetlist.app.AppStrings
 import java.io.File
 import javax.swing.JFileChooser
 
@@ -19,7 +20,7 @@ actual fun rememberJustChordsActions(
         JustChordsActions(
             importFile = {
                 val chooser = JFileChooser().apply {
-                    dialogTitle = "Importar setlist JustChords (.chopro/.jcarchive)"
+                    dialogTitle = AppStrings.importJustChords
                     fileSelectionMode = JFileChooser.FILES_ONLY
                 }
                 if (chooser.showOpenDialog(null) == JFileChooser.APPROVE_OPTION) {
