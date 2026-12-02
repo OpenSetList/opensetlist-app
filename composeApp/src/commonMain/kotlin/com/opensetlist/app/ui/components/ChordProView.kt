@@ -30,7 +30,6 @@ import androidx.compose.ui.layout.positionInParent
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.TextMeasurer
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.font.FontStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.rememberTextMeasurer
@@ -42,6 +41,7 @@ import com.opensetlist.app.model.ChordProLine
 import com.opensetlist.app.model.ChordProSegment
 import com.opensetlist.app.model.CommentStyle
 import com.opensetlist.app.model.ParsedSong
+import com.opensetlist.app.ui.theme.AppMonospaceFontFamily
 
 /**
  * Renderizador de uma música parseada em ChordPro, com acordes sobrepostos ao texto.
@@ -228,7 +228,7 @@ private fun TabLine(
     }
     Text(
         text = if (textContent.isBlank()) " " else textContent,
-        fontFamily = FontFamily.Monospace,
+        fontFamily = AppMonospaceFontFamily(),
         fontSize = fontSize.sp,
         lineHeight = (fontSize * 1.5f).sp,
         color = MaterialTheme.colorScheme.onSurfaceVariant
@@ -351,7 +351,7 @@ private fun ChordLine(
         if (textContent.isBlank()) return
         Text(
             text = textContent,
-            fontFamily = FontFamily.Monospace,
+            fontFamily = AppMonospaceFontFamily(),
             fontSize = fontSize.sp,
             color = MaterialTheme.colorScheme.onSurface,
             lineHeight = (fontSize * 1.6f).sp,
@@ -363,7 +363,7 @@ private fun ChordLine(
     val measurer = rememberTextMeasurer()
     val density = LocalDensity.current
     val lyricStyle = TextStyle(
-        fontFamily = FontFamily.Monospace,
+        fontFamily = AppMonospaceFontFamily(),
         fontSize = fontSize.sp,
         lineHeight = (fontSize * 2.4f).sp
     )
@@ -570,7 +570,7 @@ private fun ChunkLine(
     val density = LocalDensity.current
     val bandDp = with(density) { (fontSize * 1.6f).sp.toPx().toDp() }
     val chordStyle = TextStyle(
-        fontFamily = FontFamily.Monospace,
+        fontFamily = AppMonospaceFontFamily(),
         fontSize = (fontSize - 1f).sp,
         lineHeight = (fontSize * 1.15f).sp,
         fontWeight = FontWeight.Bold,
@@ -612,7 +612,7 @@ private fun ChunkLine(
         }
         Text(
             text = chunk.text,
-            fontFamily = FontFamily.Monospace,
+            fontFamily = AppMonospaceFontFamily(),
             fontSize = fontSize.sp,
             color = MaterialTheme.colorScheme.onSurface,
             lineHeight = (fontSize * 2.4f).sp,

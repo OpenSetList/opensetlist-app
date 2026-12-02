@@ -10,6 +10,10 @@ plugins {
 
 val appVersionName = "1.3.0"
 
+compose.resources {
+    packageOfResClass = "com.opensetlist.app.resources"
+}
+
 sqldelight {
     databases {
         create("AppDatabase") {
@@ -23,6 +27,7 @@ kotlin {
         namespace = "com.opensetlist.app.shared"
         compileSdk = 37
         minSdk = 24
+        androidResources.enable = true
 
         compilerOptions {
             jvmTarget.set(JvmTarget.JVM_17)
