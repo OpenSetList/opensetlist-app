@@ -19,7 +19,8 @@ App de setlists/cifras multiplataforma (Kotlin Multiplatform + Compose Multiplat
   - `model/` — `Song.kt`, `ChordProLine.kt` (modelos)
   - `ui/screens/` — telas: SongList, SetlistList, Setlist, Editor, ChordViewer, Artists, Tags, FilteredSongList, Settings
   - `ui/components/` — `ChordProView.kt`, `SideDrawer.kt`, `SortMenu.kt`, `BackHandler.kt`
-  - `ui/theme/Theme.kt` — Material 3 (dark/light)
+  - `ui/theme/Theme.kt` — Material 3 (dark/light); a UI acompanha a fonte do sistema e cifras/tablaturas usam Roboto Mono fixa
+- `composeApp/src/commonMain/composeResources/font/` — Roboto Mono regular/medium/bold/italic empacotada para cifras/tablaturas (imune à fonte do sistema); `compose.resources` usa o pacote `com.opensetlist.app.resources` e o bloco `android {}` precisa de `androidResources.enable = true` (senão os assets não entram no APK no plugin KMP library do AGP 9)
 - `composeApp/src/commonMain/sqldelight/com/opensetlist/app/data/db/` — `AppDatabase.sq` + `migrations/` (atual: 8 via 2.sqm/3.sqm/4.sqm/5.sqm/6.sqm/7.sqm)
 - `composeApp/src/androidMain/` / `iosMain/` / `desktopMain/` — `actual`s e entry points de iOS/desktop (`MainViewController.kt`, `Main.kt`)
 - `androidApp/src/main/` — app Android: `kotlin/com/opensetlist/app/MainActivity.kt` (package `com.opensetlist.app`), `AndroidManifest.xml`, `res/`; `androidApp/proguard-rules.pro`
@@ -68,7 +69,7 @@ App de setlists/cifras multiplataforma (Kotlin Multiplatform + Compose Multiplat
 
 - `buildTypes.release` em `androidApp/build.gradle.kts`: `isMinifyEnabled = true` + `isShrinkResources = true` + `proguard-rules.pro` (`androidApp/proguard-rules.pro`)
 - Regras mantidas: `MainActivity`, classes SQLDelight geradas (`com.opensetlist.app.data.db.**`), `-keepattributes *Annotation*, Signature, InnerClasses`, campos `volatile` de coroutines, `-dontwarn` p/ classes JVM ausentes
-- APK release: `androidApp/build/outputs/apk/release/opensetlist-release.apk` (~2,8 MB com R8); `mapping.txt` em `androidApp/build/outputs/mapping/release/` p/ deobfuscar crashes
+- APK release: `androidApp/build/outputs/apk/release/opensetlist-release.apk` (~3,5 MB com R8); `mapping.txt` em `androidApp/build/outputs/mapping/release/` p/ deobfuscar crashes
 - Backup `.db` exportado com timestamp no nome: `setlist_backup_<aaaa-MM-dd_HH-mm-ss>.db`; JSON de backup tem `"createdAt"` ISO e `"version":4` (ids numéricos e `creationDate`/`lastEdit` epoch ms; `transpose` INT na música; `date` INT epoch ms na setlist; tabelas cadastrais `song`/`artist`/`tag`/`setlist` usam `id` INTEGER AUTOINCREMENT + `creation_date`/`last_edit`)
 - Ao alterar dependências/kotlin: rodar `:androidApp:assembleRelease` para validar o R8 (e não só `assembleDebug`)
 
@@ -107,6 +108,7 @@ Checklist completo para cada release — seguir na ordem:
 - Não adicionar comentários ao código
 - Seguir padrões existentes (Material3, Column/Row com `Modifier.padding(16.dp)`, `LazyColumn` com `items(key=...)`)
 - Ao adicionar string de UI: criar em `AppStrings.kt` e usar `AppStrings.nome`
+- Textos gerais de UI devem usar `MaterialTheme.typography` e acompanhar o sistema; cifras/tablaturas devem usar `AppMonospaceFontFamily()`
 - Alterações no schema SQLDelight: nova `migration/N.sqm` + `schemaVersion` no `.sq`; nunca editar migração já publicada
 - Mantém listas ordenáveis com `SortMenu` + enums (SongListSort, SetlistSort, ArtistSort, TagSort) cujos labels vêm de `AppStrings`
 - `SongRepository` é a única via de acesso ao banco

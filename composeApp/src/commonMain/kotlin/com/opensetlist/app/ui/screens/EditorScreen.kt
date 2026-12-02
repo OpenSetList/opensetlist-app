@@ -42,7 +42,6 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.text.TextStyle
-import androidx.compose.ui.text.font.FontFamily
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
@@ -53,6 +52,7 @@ import com.opensetlist.app.data.parseDurationSeconds
 import com.opensetlist.app.data.setChordProDirective
 import com.opensetlist.app.model.Song
 import com.opensetlist.app.model.Tag
+import com.opensetlist.app.ui.theme.AppMonospaceFontFamily
 
 private val MUSIC_NOTES = listOf(
     "C", "Cm", "C#", "C#m", "D", "Dm", "D#", "D#m", "E", "Em", "F", "Fm",
@@ -473,7 +473,7 @@ fun EditorScreen(
                         value = body,
                         onValueChange = { body = it },
                         textStyle = TextStyle(
-                            fontFamily = FontFamily.Monospace,
+                            fontFamily = AppMonospaceFontFamily(),
                             fontSize = 13.sp
                         ),
                         modifier = Modifier
