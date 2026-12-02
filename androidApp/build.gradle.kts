@@ -6,7 +6,7 @@ plugins {
     alias(libs.plugins.composeCompiler)
 }
 
-val appVersionName = "1.3.0"
+val appVersionName = "1.3.1"
 
 android {
     namespace = "com.opensetlist.app"
@@ -16,7 +16,7 @@ android {
         applicationId = "com.opensetlist.app"
         minSdk = 24
         targetSdk = 37
-        versionCode = 6
+        versionCode = 7
         versionName = appVersionName
     }
 

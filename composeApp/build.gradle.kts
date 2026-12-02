@@ -8,7 +8,7 @@ plugins {
     alias(libs.plugins.sqldelight)
 }
 
-val appVersionName = "1.3.0"
+val appVersionName = "1.3.1"
 
 compose.resources {
     packageOfResClass = "com.opensetlist.app.resources"
