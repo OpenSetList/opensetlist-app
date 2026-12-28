@@ -46,6 +46,7 @@ import androidx.compose.ui.unit.dp
 import com.opensetlist.app.AppStrings
 import com.opensetlist.app.LANGUAGE_ENGLISH
 import com.opensetlist.app.LANGUAGE_PORTUGUESE
+import com.opensetlist.app.LANGUAGE_RUSSIAN
 
 /** Destinos de backup em nuvem oferecidos nas configurações. */
 enum class CloudTarget {
@@ -84,7 +85,11 @@ fun SettingsScreen(
     val languageLabel = if (language == LANGUAGE_ENGLISH) {
         AppStrings.languageEnglish
     } else {
-        AppStrings.languagePortuguese
+        if (language == LANGUAGE_PORTUGUESE) {
+            AppStrings.languagePortuguese
+        } else {
+            AppStrings.languageRussian
+        }
     }
 
     Column(
@@ -127,6 +132,13 @@ fun SettingsScreen(
                             text = { Text(AppStrings.languageEnglish) },
                             onClick = {
                                 onLanguageChange(LANGUAGE_ENGLISH)
+                                languageMenuExpanded = false
+                            }
+                        )
+                        DropdownMenuItem(
+                            text = { Text(AppStrings.languageRussian) },
+                            onClick = {
+                                onLanguageChange(LANGUAGE_RUSSIAN)
                                 languageMenuExpanded = false
                             }
                         )
